@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ember Crown</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="ember-canvas" width="1280" height="720" aria-hidden="true"></canvas>
+    <div id="table-ambient" aria-hidden="true">
+      <div class="ambient-glow ambient-glow-left"></div>
+      <div class="ambient-glow ambient-glow-right"></div>
+      <div class="ambient-vignette"></div>
+    </div>
+
+    <!-- TITLE SCREEN -->
+    <section id="title-screen" class="overlay-screen active" aria-label="Title screen">
+      <div class="title-frame">
+        <div class="title-kicker">A CANDLELIT DUEL OF HERALDS</div>
+        <div class="title-crest" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            <defs>
+              <radialGradient id="crestGlow" cx="50%" cy="45%" r="50%">
+                <stop offset="0%" stop-color="#ffe8a0"/>
+                <stop offset="100%" stop-color="#a05010" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="crestGold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f6e2a0"/>
+                <stop offset="50%" stop-color="#d4a44a"/>
+                <stop offset="100%" stop-color="#8a5a1a"/>
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="52" fill="url(#crestGlow)" opacity=".7"/>
+            <circle cx="60" cy="60" r="44" fill="none" stroke="url(#crestGold)" stroke-width="3"/>
+            <circle cx="60" cy="60" r="38" fill="none" stroke="#d4a44a" stroke-width="1" opacity=".6"/>
+            <path d="M60 18 L68 38 L90 38 L72 52 L79 74 L60 60 L41 74 L48 52 L30 38 L52 38 Z" fill="url(#crestGold)" stroke="#f6e6b0" stroke-width="1.5"/>
+            <path d="M60 30 L65 42 L78 42 L67 50 L71 63 L60 54 L49 63 L53 50 L42 42 L55 42 Z" fill="#7a3a12"/>
+            <path d="M60 40 C54 48, 52 56, 58 62 C57 56, 60 54, 62 48 C67 56, 65 62, 60 68 C68 64, 72 56, 68 46 C66 40, 62 38, 60 40Z" fill="#ffb060"/>
+            <path d="M60 50 C58 54, 58 58, 60 61 C62 58, 63 54, 60 50Z" fill="#fff2c0"/>
+            <path d="M24 84 L36 72 L42 78 L24 92 Z" fill="#8a5a1a" opacity=".8"/>
+            <path d="M96 84 L84 72 L78 78 L96 92 Z" fill="#8a5a1a" opacity=".8"/>
+          </svg>
+        </div>
+        <h1 class="title-logo"><span class="title-word-ember">Ember</span> <span class="title-word-crown">Crown</span></h1>
+        <p class="title-tagline">Kindle the hearth. Command the suits. Claim the crown.</p>
+
+        <div id="title-preview-cards" class="title-cards" aria-label="Preview cards"></div>
+
+        <div class="title-controls">
+          <div class="difficulty-block">
+            <div class="difficulty-label">Choose Your Foe</div>
+            <div class="difficulty-buttons" id="difficulty-buttons">
+              <button class="diff-btn" data-difficulty="Squire" aria-pressed="false">
+                <span class="diff-name">Squire</span>
+                <span class="diff-desc">A gentle duel</span>
+              </button>
+              <button class="diff-btn active" data-difficulty="Knight" aria-pressed="true">
+                <span class="diff-name">Knight</span>
+                <span class="diff-desc">A worthy rival</span>
+              </button>
+              <button class="diff-btn" data-difficulty="Sovereign" aria-pressed="false">
+                <span class="diff-name">Sovereign</span>
+                <span class="diff-desc">The Ash Regent's fury</span>
+              </button>
+            </div>
+          </div>
+          <div class="title-actions">
+            <button id="btn-play" class="btn-primary"><span class="btn-gem" aria-hidden="true">&#x2726;</span> Play Duel</button>
+            <button id="btn-how" class="btn-secondary">How to Play</button>
+          </div>
+        </div>
+        <div class="title-footer">A tactical card duel for one &bull; No downloads, no network &bull; 1280&times;720</div>
+      </div>
+    </section>
+
+    <!-- MAIN GAME TABLE -->
+    <main id="game-table" class="game-table" aria-label="Game table">
+      <!-- TOP BAR: ENEMY -->
+      <header class="enemy-bar">
+        <div class="portrait-block enemy-portrait-block">
+          <div class="portrait-ring enemy-ring">
+            <svg viewBox="0 0 64 64" width="58" height="58" class="portrait-svg" aria-label="The Ash Regent portrait">
+              <defs>
+                <radialGradient id="regentFace" cx="50%" cy="35%" r="60%">
+                  <stop offset="0%" stop-color="#5a3a3a"/>
+                  <stop offset="100%" stop-color="#1a0e0e"/>
+                </radialGradient>
+                <linearGradient id="regentCrown" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#9a7a7a"/>
+                  <stop offset="100%" stop-color="#4a2a2a"/>
+                </linearGradient>
+              </defs>
+              <circle cx="32" cy="32" r="30" fill="url(#regentFace)" stroke="#8a5a5a" stroke-width="2"/>
+              <path d="M14 26 L20 14 L28 22 L32 10 L36 22 L44 14 L50 26 Z" fill="url(#regentCrown)" stroke="#c0a0a0" stroke-width="1"/>
+              <path d="M20 28 L44 28 L42 46 C40 52 36 55 32 56 C28 55 24 52 22 46 Z" fill="#6a4a42" stroke="#a08070" stroke-width="1"/>
+              <path d="M24 36 L30 34 L30 38 Z" fill="#ff8060" opacity=".9"/>
+              <path d="M40 36 L34 34 L34 38 Z" fill="#ff8060" opacity=".9"/>
+              <path d="M28 47 Q32 44 36 47" fill="none" stroke="#c0a090" stroke-width="1.2"/>
+              <path d="M18 58 Q32 50 46 58 L46 64 L18 64 Z" fill="#3a2020"/>
+              <circle cx="32" cy="18" r="2" fill="#ff9070"/>
+            </svg>
+          </div>
+          <div class="portrait-nameplate">
+            <div class="portrait-name">The Ash Regent</div>
+            <div class="portrait-sub" id="enemy-difficulty-label">Knight</div>
+          </div>
+        </div>
+
+        <div class="vitals-block enemy-vitals">
+          <div class="vitals-row">
+            <div class="bar-wrap">
+              <div class="bar-label"><span class="bar-icon">&#9829;</span> <span id="enemy-hp-text">30 / 30</span></div>
+              <div class="hp-bar"><div id="enemy-hp-fill" class="hp-fill enemy-hp-fill" style="width:100%"></div><div id="enemy-hp-ghost" class="hp-ghost"></div></div>
+            </div>
+            <div class="ward-badge" id="enemy-ward-badge" title="Ward absorbs damage before HP">
+              <span class="ward-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2L20 5.5V11c0 5.25-3.4 8.9-8 11-4.6-2.1-8-5.75-8-11V5.5L12 2z"/></svg>
+              </span>
+              <span class="ward-label">Ward</span>
+              <span id="enemy-ward-value" class="ward-value">0</span>
+            </div>
+          </div>
+          <div class="vitals-row vitals-row-secondary">
+            <div class="mana-row" id="enemy-mana-row" aria-label="Enemy mana"></div>
+            <div class="pile-counts">
+              <span class="pile-count" title="Deck"><span class="pile-icon">&#9638;</span> Deck <strong id="enemy-deck-count">0</strong></span>
+              <span class="pile-count" title="Discard"><span class="pile-icon">&#9670;</span> Discard <strong id="enemy-discard-count">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="intent-block" id="intent-block">
+          <div class="intent-title">Next Intent</div>
+          <div class="intent-body">
+            <div id="intent-icon" class="intent-icon">&#9876;</div>
+            <div class="intent-text">
+              <div id="intent-label" class="intent-label">Planning...</div>
+              <div id="intent-detail" class="intent-detail">The Regent watches.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="enemy-hand-fan" id="enemy-hand-fan" aria-label="Enemy hand (hidden cards)"></div>
+      </header>
+
+      <!-- CENTER ARENA -->
+      <section class="arena">
+        <div class="arena-side arena-side-enemy">
+          <div class="relic-tray" id="enemy-relics">
+            <div class="relic-tray-label">Regent Relics</div>
+            <div class="relic-slots" id="enemy-relic-slots"></div>
+          </div>
+        </div>
+
+        <div class="arena-center">
+          <div class="hearth-block">
+            <div class="hearth-label">Hearth Aspect</div>
+            <div class="hearth-brazier" id="hearth-brazier">
+              <svg viewBox="0 0 120 120" width="132" height="132" class="brazier-svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="brazierGlow" cx="50%" cy="45%" r="50%">
+                    <stop offset="0%" stop-color="#ffdd99" stop-opacity=".9"/>
+                    <stop offset="100%" stop-color="#ff6600" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="brazierMetal" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8a7a6a"/>
+                    <stop offset="100%" stop-color="#3a2a1a"/>
+                  </linearGradient>
+                </defs>
+                <ellipse cx="60" cy="98" rx="42" ry="8" fill="#000" opacity=".35"/>
+                <path d="M30 72 L42 95 L78 95 L90 72 Z" fill="url(#brazierMetal)" stroke="#b0a090" stroke-width="2"/>
+                <rect x="52" y="92" width="16" height="14" rx="2" fill="#5a4a3a"/>
+                <rect x="38" y="104" width="44" height="6" rx="2" fill="#6a5a4a" stroke="#9a8a7a"/>
+                <ellipse cx="60" cy="72" rx="30" ry="8" fill="#2a1a10" stroke="#9a8a7a" stroke-width="2"/>
+                <ellipse cx="60" cy="70" rx="24" ry="5" fill="#5a2a10"/>
+                <circle cx="60" cy="50" r="28" fill="url(#brazierGlow)" class="brazier-glow"/>
+                <g class="brazier-flames">
+                  <path d="M60 28 C48 42, 44 55, 52 68 C52 58, 58 56, 60 46 C62 56, 68 58, 68 68 C76 55, 72 42, 60 28Z" fill="#ff8a30"/>
+                  <path d="M60 38 C54 48, 52 58, 56 66 C56 60, 59 58, 60 52 C61 58, 64 60, 64 66 C68 58, 66 48, 60 38Z" fill="#ffd060"/>
+                  <path d="M60 48 C57 54, 56 60, 60 64 C64 60, 63 54, 60 48Z" fill="#fff6c8"/>
+                </g>
+              </svg>
+              <div class="hearth-aspect-info">
+                <div id="hearth-aspect-icon" class="hearth-aspect-icon"></div>
+                <div id="hearth-aspect-name" class="hearth-aspect-name">Ember</div>
+                <div class="hearth-aspect-hint">Matching cards Kindle</div>
+              </div>
+            </div>
+            <div class="turn-indicator" id="turn-indicator">Turn <span id="turn-number">1</span></div>
+          </div>
+
+          <div class="clash-stage" id="clash-stage" aria-label="Clash stage">
+            <div class="clash-slot" id="clash-enemy">
+              <div class="clash-slot-label">Regent's Play</div>
+              <div class="clash-card-frame" id="clash-enemy-card"></div>
+            </div>
+            <div class="clash-vs" aria-hidden="true">
+              <span class="clash-vs-ornament">&#10022;</span>
+              <span class="clash-vs-text">CLASH</span>
+              <span class="clash-vs-ornament">&#10022;</span>
+            </div>
+            <div class="clash-slot" id="clash-player">
+              <div class="clash-slot-label">Your Play</div>
+              <div class="clash-card-frame" id="clash-player-card"></div>
+            </div>
+          </div>
+
+          <div class="log-panel">
+            <div class="log-title">Combat Log</div>
+            <ul id="combat-log" class="combat-log" aria-live="polite"></ul>
+          </div>
+        </div>
+
+        <div class="arena-side arena-side-player">
+          <div class="relic-tray" id="player-relics">
+            <div class="relic-tray-label">Your Relics</div>
+            <div class="relic-slots" id="player-relic-slots"></div>
+          </div>
+          <div class="score-panel">
+            <div class="score-label">Score</div>
+            <div id="score-value" class="score-value">0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM BAR: PLAYER -->
+      <footer class="player-bar">
+        <div class="player-left">
+          <div class="portrait-block player-portrait-block">
+            <div class="portrait-ring player-ring">
+              <svg viewBox="0 0 64 64" width="58" height="58" class="portrait-svg" aria-label="Player portrait">
+                <defs>
+                  <radialGradient id="playerFace" cx="50%" cy="35%" r="60%">
+                    <stop offset="0%" stop-color="#5a4a30"/>
+                    <stop offset="100%" stop-color="#1a140a"/>
+                  </radialGradient>
+                  <linearGradient id="playerCrown" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f0d080"/>
+                    <stop offset="100%" stop-color="#9a6818"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="32" cy="32" r="30" fill="url(#playerFace)" stroke="#d4a44a" stroke-width="2"/>
+                <path d="M16 28 L22 16 L28 24 L32 12 L36 24 L42 16 L48 28 Z" fill="url(#playerCrown)" stroke="#f6e2a0" stroke-width="1"/>
+                <path d="M20 28 L44 28 L42 46 C40 52 36 55 32 56 C28 55 24 52 22 46 Z" fill="#8a6a50" stroke="#d8c0a0" stroke-width="1"/>
+                <circle cx="27" cy="37" r="2.2" fill="#8fd8ff"/>
+                <circle cx="37" cy="37" r="2.2" fill="#8fd8ff"/>
+                <circle cx="27.8" cy="36.4" r="0.8" fill="#fff"/>
+                <circle cx="37.8" cy="36.4" r="0.8" fill="#fff"/>
+                <path d="M28 47 Q32 50 36 47" fill="none" stroke="#f0d8c0" stroke-width="1.2"/>
+                <path d="M18 58 Q32 50 46 58 L46 64 L18 64 Z" fill="#4a3520"/>
+                <circle cx="32" cy="19" r="2.5" fill="#ffe8a0"/>
+              </svg>
+            </div>
+            <div class="portrait-nameplate">
+              <div class="portrait-name">You, Crown Aspirant</div>
+              <div class="portrait-sub" id="player-rank-sub">Defy the Regent</div>
+            </div>
+          </div>
+
+          <div class="vitals-block player-vitals">
+            <div class="vitals-row">
+              <div class="bar-wrap">
+                <div class="bar-label"><span class="bar-icon">&#9829;</span> <span id="player-hp-text">30 / 30</span></div>
+                <div class="hp-bar"><div id="player-hp-fill" class="hp-fill player-hp-fill" style="width:100%"></div></div>
+              </div>
+              <div class="ward-badge" id="player-ward-badge">
+                <span class="ward-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2L20 5.5V11c0 5.25-3.4 8.9-8 11-4.6-2.1-8-5.75-8-11V5.5L12 2z"/></svg>
+                </span>
+                <span class="ward-label">Ward</span>
+                <span id="player-ward-value" class="ward-value">0</span>
+              </div>
+            </div>
+            <div class="vitals-row vitals-row-secondary">
+              <div class="mana-row" id="player-mana-row" aria-label="Player mana"></div>
+              <div class="pile-counts">
+                <span class="pile-count"><span class="pile-icon">&#9638;</span> Deck <strong id="player-deck-count">0</strong></span>
+                <span class="pile-count"><span class="pile-icon">&#9670;</span> Discard <strong id="player-discard-count">0</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="player-center">
+          <div class="crown-meter-block">
+            <div class="crown-meter-label">Crown Meter</div>
+            <div class="crown-meter" id="crown-meter">
+              <div class="crown-pip" data-pip="1"></div>
+              <div class="crown-pip" data-pip="2"></div>
+              <div class="crown-pip" data-pip="3"></div>
+              <div class="crown-pip" data-pip="4"></div>
+              <div class="crown-pip" data-pip="5"></div>
+            </div>
+            <button id="btn-crown" class="btn-crown" disabled title="Charge to 5 by kindling matching cards (C)">
+              <span class="btn-crown-icon" aria-hidden="true">&#9813;</span>
+              <span class="btn-crown-text">Crown Surge</span>
+              <span class="btn-crown-sub">7 dmg + 4 ward</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="player-right">
+          <div class="action-row">
+            <button id="btn-end-turn" class="btn-end-turn" title="End your turn (Space / E)">
+              <span class="btn-end-turn-main">End Turn</span>
+              <span class="btn-end-turn-key">Space</span>
+            </button>
+          </div>
+          <div class="utility-row">
+            <button id="btn-rules" class="btn-utility" title="How to Play (H)">Rules <span class="key-hint">H</span></button>
+            <button id="btn-mute" class="btn-utility" title="Mute / Unmute (M)" aria-pressed="false">Sound: On <span class="key-hint">M</span></button>
+            <button id="btn-restart" class="btn-utility" title="Restart duel (R)">Restart <span class="key-hint">R</span></button>
+          </div>
+        </div>
+      </footer>
+
+      <!-- PLAYER HAND -->
+      <section class="hand-area" aria-label="Your hand">
+        <div class="hand-label-row">
+          <span class="hand-label">Your Hand</span>
+          <span class="hand-hint">Press <kbd>1</kbd>-<kbd>6</kbd> or use arrow keys + <kbd>Enter</kbd> to play</span>
+        </div>
+        <div id="player-hand" class="player-hand"></div>
+      </section>
+    </main>
+
+    <!-- END OVERLAY -->
+    <section id="end-overlay" class="overlay-screen end-overlay" aria-label="Match result" aria-hidden="true">
+      <div class="end-panel">
+        <div id="end-banner" class="end-banner">Victory</div>
+        <p id="end-subtitle" class="end-subtitle">The Ash Regent yields. The Ember Crown is yours.</p>
+        <div class="end-stats-grid">
+          <div class="stat-box"><div class="stat-value" id="stat-turns">0</div><div class="stat-label">Turns</div></div>
+          <div class="stat-box"><div class="stat-value" id="stat-damage">0</div><div class="stat-label">Damage Dealt</div></div>
+          <div class="stat-box"><div class="stat-value" id="stat-kindles">0</div><div class="stat-label">Kindles</div></div>
+          <div class="stat-box"><div class="stat-value" id="stat-cards">0</div><div class="stat-label">Cards Played</div></div>
+          <div class="stat-box"><div class="stat-value" id="stat-score">0</div><div class="stat-label">Final Score</div></div>
+          <div class="stat-box stat-box-grade"><div class="stat-value grade-value" id="stat-grade">A</div><div class="stat-label">Rank</div></div>
+        </div>
+        <div class="end-actions">
+          <button id="btn-play-again" class="btn-primary"><span class="btn-gem" aria-hidden="true">&#x2726;</span> Play Again</button>
+          <button id="btn-end-title" class="btn-secondary">Back to Title</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RULES MODAL -->
+    <div id="rules-modal" class="modal" aria-hidden="true" role="dialog" aria-label="How to Play">
+      <div class="modal-backdrop" id="rules-backdrop"></div>
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 class="modal-title">How to Play Ember Crown</h2>
+          <button id="btn-close-rules" class="btn-close" aria-label="Close rules">&times;</button>
+        </div>
+        <div class="modal-body rules-body">
+          <div class="rules-grid">
+            <div class="rule-card">
+              <h3><span class="rule-icon" style="color:#f0c060;">&#9876;</span> Goal</h3>
+              <p>Reduce <strong>The Ash Regent</strong> from 30 HP to 0 before they defeat you. Balance attack, ward, and timing.</p>
+            </div>
+            <div class="rule-card">
+              <h3><span class="rule-icon" style="color:#ff9a5a;">&#9830;</span> Hearth &amp; Kindle</h3>
+              <p>Each turn a <strong>Hearth Aspect</strong> glows (Ember, Frost, Briar, or Aether). Play a matching card to <strong>Kindle</strong> it: trigger its bonus and gain +1 Crown Charge.</p>
+            </div>
+            <div class="rule-card">
+              <h3><span class="rule-icon" style="color:#ffd060;">&#9813;</span> Crown Surge</h3>
+              <p>At <strong>5/5 Crown Charge</strong>, press <kbd>C</kbd> or the Crown Surge button to unleash <strong>7 damage + 4 Ward</strong>. It consumes all charge.</p>
+            </div>
+            <div class="rule-card">
+              <h3><span class="rule-icon" style="color:#9ad0ff;">&#9670;</span> Mana, Ward &amp; Relics</h3>
+              <p>Mana starts at 3 and grows to 6. Ward absorbs damage before HP. Relics (max 2) stay in play and trigger passive effects each turn.</p>
+            </div>
+          </div>
+          <div class="rules-suits">
+            <div class="suit-chip suit-ember"><span class="suit-dot"></span>Ember: strike &amp; burn</div>
+            <div class="suit-chip suit-frost"><span class="suit-dot"></span>Frost: ward &amp; chill</div>
+            <div class="suit-chip suit-briar"><span class="suit-dot"></span>Briar: siphon &amp; vitality</div>
+            <div class="suit-chip suit-aether"><span class="suit-dot"></span>Aether: draw &amp; combo</div>
+          </div>
+          <div class="rules-keys">
+            <span><kbd>1</kbd>-<kbd>6</kbd> play card</span>
+            <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> select</span>
+            <span><kbd>Enter</kbd> play selected</span>
+            <span><kbd>Space</kbd>/<kbd>E</kbd> end turn</span>
+            <span><kbd>C</kbd> Crown Surge</span>
+            <span><kbd>H</kbd> rules</span>
+            <span><kbd>M</kbd> mute</span>
+            <span><kbd>R</kbd> restart</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
